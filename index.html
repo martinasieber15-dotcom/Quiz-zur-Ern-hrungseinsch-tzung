@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ernährungs-Kompass: Ihr persönlicher Selbsttest 🥗</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .pyramid-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom Neon Glows */
+        .glow-pink { filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.6)); }
+        .glow-yellow { filter: drop-shadow(0 0 8px rgba(234, 179, 8, 0.6)); }
+        .glow-purple { filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6)); }
+        .glow-orange { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.6)); }
+        .glow-green { filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.6)); }
+        .glow-cyan { filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.6)); }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.8)); }
+        }
+        .pulse-active {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+        
+        /* Custom Scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Header / Nav -->
+    <header class="bg-slate-900/80 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-row items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-2xl text-slate-950 shadow-lg shadow-emerald-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">ERNÄHRUNGS-KOMPASS</h1>
+                    <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-widest">Optimieren Sie Ihre tägliche Energie</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span id="current-date-badge" class="px-3 py-1 bg-slate-800 rounded-full text-xs font-medium text-emerald-400 border border-slate-700">Juni 2026</span>
+                <button onclick="openResetModal()" class="text-slate-400 hover:text-rose-400 transition-all p-2 rounded-xl bg-slate-800 hover:bg-slate-800/80 border border-slate-700/80" title="Check zurücksetzen">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+        
+        <!-- Welcome Screen -->
+        <section id="welcome-screen" class="grid md:grid-cols-12 gap-8 items-center bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 md:p-12 shadow-2xl relative overflow-hidden">
+            <!-- Background lights -->
+            <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="md:col-span-7 space-y-6 relative z-10">
+                <span class="inline-flex items-center gap-1.5 py-1 px-3.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    Reflektion & Analyse – Kein erhobener Zeigefinger
+                </span>
+                <h2 class="text-3xl md:text-5xl font-black text-white tracking-tight leading-none">
+                    Wie ausgewogen ist Ihre <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">tägliche Ernährung</span> wirklich?
+                </h2>
+                <p class="text-slate-300 leading-relaxed text-base md:text-lg">
+                    Berufsalltag, Freizeitaktivitäten, sportliche Ziele oder mentale Höchstleistungen – Ihr Körper leistet jeden Tag Enormes. Wie gut versorgen Sie ihn? 
+                    Finden Sie spielerisch heraus, wie Sie die Empfehlungen der Lebensmittelpyramide nutzen, um Ihre Leistungsfähigkeit, Konzentration und Gesundheit auf das nächste Level zu heben.
+                </p>
+                
+                <div class="grid sm:grid-cols-3 gap-4 pt-4 text-xs font-semibold">
+                    <div class="p-3 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center gap-2.5">
+                        <span class="text-2xl">⚡</span>
+                        <div>
+                            <p class="text-white">Körper & Vitalität</p>
+                            <p class="text-slate-400 font-normal">Mehr Energie im Alltag</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center gap-2.5">
+                        <span class="text-2xl">🧠</span>
+                        <div>
+                            <p class="text-white">Mentaler Fokus</p>
+                            <p class="text-slate-400 font-normal">Konstante Konzentration</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center gap-2.5">
+                        <span class="text-2xl">🥗</span>
+                        <div>
+                            <p class="text-white">Smarte Balance</p>
+                            <p class="text-slate-400 font-normal">Ernährung aktiv steuern</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="startQuiz()" class="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold px-8 py-4 rounded-2xl shadow-xl shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-all duration-300 transform hover:-translate-y-0.5">
+                        Jetzt Selbsttest starten
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:translate-x-1.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Intro Visual (Glowing Pyramid) -->
+            <div class="md:col-span-5 flex justify-center bg-slate-850 p-6 rounded-3xl border border-slate-800 shadow-inner relative">
+                <svg viewBox="0 0 300 280" class="w-full max-w-[280px]">
+                    <!-- Standard glowing elements -->
+                    <polygon points="150,20 120,70 180,70" class="fill-rose-500/80 stroke-rose-400 glow-pink" stroke-width="1.5" />
+                    <polygon points="120,70 100,115 200,115 180,70" class="fill-yellow-500/80 stroke-yellow-400 glow-yellow" stroke-width="1.5" />
+                    <polygon points="100,115 80,160 220,160 200,115" class="fill-purple-500/80 stroke-purple-400 glow-purple" stroke-width="1.5" />
+                    <polygon points="80,160 60,205 240,205 220,160" class="fill-orange-500/80 stroke-orange-400 glow-orange" stroke-width="1.5" />
+                    <polygon points="60,205 40,245 260,245 240,205" class="fill-emerald-500/80 stroke-emerald-400 glow-green" stroke-width="1.5" />
+                    <polygon points="40,245 20,280 280,280 260,245" class="fill-cyan-500/80 stroke-cyan-400 glow-cyan" stroke-width="1.5" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quiz-screen" class="hidden grid lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Interactive Active Question card -->
+            <div id="quiz-card" class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col min-h-[550px] transition-all duration-300">
+                
+                <!-- Category badge & Navigation dots -->
+                <div class="space-y-4 mb-6">
+                    <div class="flex justify-between items-center text-sm">
+                        <span id="question-category" class="text-slate-950 font-extrabold px-3.5 py-1 rounded-full text-xs uppercase tracking-wider bg-emerald-400">
+                            Getränke
+                        </span>
+                        <span id="question-number-label" class="text-slate-400 font-semibold">Frage 1 von 15</span>
+                    </div>
+                    
+                    <!-- Progress bar -->
+                    <div class="w-full bg-slate-850 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                        <div id="progress-bar-fill" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full w-[6.6%] transition-all duration-300"></div>
+                    </div>
+
+                    <!-- Rapid Step Jumper dots -->
+                    <div class="flex flex-wrap gap-1.5 pt-1" id="question-navigation-dots">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Active Question area -->
+                <div class="flex-grow space-y-6">
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold text-white tracking-tight leading-snug">
+                        Lade Frage...
+                    </h3>
+
+                    <!-- Choice Options -->
+                    <div class="space-y-3.5" id="options-container">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <!-- Personal Notes/Reflections with custom friendly hints -->
+                    <div class="mt-6 pt-4 border-t border-slate-800">
+                        <label class="block text-xs font-bold text-slate-400 mb-2 flex items-center gap-2 tracking-wide uppercase">
+                            <span class="text-base">📝</span>
+                            Persönlicher Hack / Eigene Erfahrungen & Notizen (optional):
+                        </label>
+                        <textarea 
+                            id="reflection-notes" 
+                            rows="2" 
+                            class="w-full bg-slate-950 border border-slate-850 rounded-2xl px-4 py-3.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all resize-none"
+                            placeholder="Notieren Sie hier Ihre Gedanken, Hürden oder Ziele zu dieser Gruppe..."
+                            oninput="saveCustomNote(this.value)"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Footer navigation buttons -->
+                <div class="flex justify-between items-center gap-4 mt-8 pt-6 border-t border-slate-800">
+                    <button 
+                        id="btn-prev" 
+                        onclick="prevQuestion()" 
+                        class="px-5 py-3 rounded-2xl border border-slate-800 text-slate-300 font-bold hover:bg-slate-800 transition flex items-center gap-2 disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Zurück
+                    </button>
+                    <button 
+                        id="btn-next" 
+                        onclick="nextQuestion()" 
+                        class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-extrabold hover:from-emerald-400 hover:to-emerald-500 transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/10"
+                    >
+                        <span>Weiter</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: Glowing Interactive Pyramid Display -->
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl sticky top-24 space-y-6 text-center">
+                <h4 class="text-xs font-extrabold text-slate-400 tracking-wider uppercase">Fokus der Lebensmittelpyramide</h4>
+                
+                <!-- SVG Neon Pyramid -->
+                <div class="flex justify-center py-2">
+                    <svg id="live-pyramid" viewBox="0 0 300 280" class="w-full max-w-[260px] drop-shadow-2xl">
+                        <!-- Tier 6: Süsses (Q6, Q10) -->
+                        <polygon id="pyramid-tier-6" points="150,20 120,70 180,70" 
+                            class="pyramid-transition fill-slate-850 stroke-slate-800 hover:fill-rose-500/30" stroke-width="2" />
+                        <!-- Tier 5: Öle/Nüsse (Q5) -->
+                        <polygon id="pyramid-tier-5" points="120,70 100,115 200,115 180,70" 
+                            class="pyramid-transition fill-slate-850 stroke-slate-800 hover:fill-yellow-500/30" stroke-width="2" />
+                        <!-- Tier 4: Protein (Q4) -->
+                        <polygon id="pyramid-tier-4" points="100,115 80,160 220,160 200,115" 
+                            class="pyramid-transition fill-slate-850 stroke-slate-800 hover:fill-purple-500/30" stroke-width="2" />
+                        <!-- Tier 3: Carbs (Q3, Q13) -->
+                        <polygon id="pyramid-tier-3" points="80,160 60,205 240,205 220,160" 
+                            class="pyramid-transition fill-slate-850 stroke-slate-800 hover:fill-orange-500/30" stroke-width="2" />
+                        <!-- Tier 2: Vitamine (Q2, Q11, Q12) -->
+                        <polygon id="pyramid-tier-2" points="60,205 40,245 260,245 240,205" 
+                            class="pyramid-transition fill-slate-850 stroke-slate-800 hover:fill-emerald-500/30" stroke-width="2" />
+                        <!-- Tier 1: Drinks (Q1, Q15) -->
+                        <polygon id="pyramid-tier-1" points="40,245 20,280 280,280 260,245" 
+                            class="pyramid-transition fill-slate-850 stroke-slate-800 hover:fill-cyan-500/30" stroke-width="2" />
+                    </svg>
+                </div>
+
+                <!-- Display panel with custom modern headings -->
+                <div class="bg-slate-950/80 border border-slate-850 rounded-2xl p-4 text-left">
+                    <h5 id="pyramid-focus-title" class="font-display font-extrabold text-emerald-400 text-sm mb-1.5 flex items-center gap-1.5">
+                        <span id="pyramid-focus-emoji">💡</span>
+                        Ebene wählen
+                    </h5>
+                    <p id="pyramid-focus-description" class="text-xs text-slate-400 leading-relaxed">
+                        Klicken Sie sich durch die Fragen. Die Lebensmittelpyramide zeigt Ihnen direkt, welche Bausteine Ihres Körpers gerade analysiert werden.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Evaluation / Results Screen -->
+        <section id="result-screen" class="hidden space-y-8 animate-fade-in">
+            
+            <!-- Result Title Card -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-2xl"></div>
+                <div class="relative z-10 space-y-4">
+                    <span class="inline-block py-1 px-3 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Analyse abgeschlossen</span>
+                    <h2 class="text-3xl md:text-5xl font-black tracking-tight text-white">Ihr persönlicher <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Ernährungs-Status</span></h2>
+                    <p class="text-slate-300 max-w-2xl text-sm md:text-base leading-relaxed">
+                        Vielen Dank für Ihre Teilnahme. Untenstehend finden Sie Ihre detaillierte wissenschaftliche Auswertung: Frei von Verboten, fokussiert auf sinnvolle Alltags-Upgrades für Ihre Vitalität, Konzentration und langfristige Gesundheit.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="grid md:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Detailed written assessment and stats -->
+                <div class="md:col-span-8 space-y-8">
+                    
+                    <!-- Scientific detailed assessment -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2.5">
+                            <span class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </span>
+                            Ihre detaillierte Ernährungseinschätzung
+                        </h3>
+                        <div id="detailed-assessment-text" class="text-slate-300 text-sm leading-relaxed space-y-5">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Category stats -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2.5">
+                            <span class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                </svg>
+                            </span>
+                            Auswertung nach Lebensmittel-Dimensionen
+                        </h3>
+
+                        <!-- Dynamically filled tracks -->
+                        <div class="space-y-6" id="dimension-scores-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Strengths / Improvements -->
+                    <div class="grid sm:grid-cols-2 gap-6">
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+                            <div class="flex items-center gap-2.5 text-emerald-400 font-extrabold text-base">
+                                <span class="text-xl">🔥</span>
+                                Das gelingt Ihnen bereits hervorragend!
+                            </div>
+                            <ul id="strengths-list" class="space-y-2.5 text-slate-300 text-sm list-none pl-1">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+                            <div class="flex items-center gap-2.5 text-orange-400 font-extrabold text-base">
+                                <span class="text-xl">⚡</span>
+                                Ihre Optimierungs-Potenziale
+                            </div>
+                            <ul id="improvements-list" class="space-y-2.5 text-slate-300 text-sm list-none pl-1">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- User Archive section -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base md:text-lg font-bold text-white flex items-center gap-2.5">
+                                <span class="p-2 bg-slate-800 text-slate-400 rounded-xl">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                </span>
+                                Ihre Antworten & Notizen
+                            </h3>
+                            <button onclick="toggleNotesCollapse()" id="btn-toggle-notes" class="text-emerald-400 text-sm font-bold hover:underline">
+                                Details einblenden
+                            </button>
+                        </div>
+
+                        <div id="notes-archive-container" class="hidden space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Gauge and Fast Actions -->
+                <div class="md:col-span-4 space-y-6 sticky top-24">
+                    
+                    <!-- Total score badge -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-center space-y-4 relative overflow-hidden">
+                        <div class="absolute -top-12 -left-12 w-32 h-32 bg-emerald-500/5 rounded-full blur-xl"></div>
+                        <h4 class="text-xs font-bold text-slate-400 tracking-wider uppercase">Ihr Gesamtergebnis</h4>
+                        
+                        <!-- Circular Gauge SVG -->
+                        <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="72" cy="72" r="62" stroke="#1e293b" stroke-width="12" fill="transparent" />
+                                <circle id="score-gauge-fill" cx="72" cy="72" r="62" stroke="#10b981" stroke-width="12" fill="transparent" 
+                                    stroke-dasharray="390" stroke-dashoffset="390" class="transition-all duration-1000 ease-out" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <span id="total-score-value" class="text-4xl font-extrabold text-white">0</span>
+                                <span class="text-slate-400 font-bold block text-[10px] tracking-widest uppercase mt-0.5">/ 45 Pkt.</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 id="total-score-classification" class="font-extrabold text-white text-lg tracking-tight">Ergebnis wird berechnet...</h5>
+                            <p id="total-score-subtext" class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Reflektiert Ihren aktuellen Umsetzungsgrad.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Custom Action upgrade plan -->
+                    <div class="bg-gradient-to-b from-slate-900 to-emerald-950 border border-emerald-500/10 rounded-3xl p-6 shadow-2xl space-y-4">
+                        <h4 class="font-extrabold text-base flex items-center gap-2 text-emerald-400">
+                            <span class="text-xl">🚀</span>
+                            Ihr persönlicher Action-Plan
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Konkrete, einfach umsetzbare Gewohnheiten für Ihren Alltag. Setzen Sie sich optimalerweise maximal ein bis zwei Ziele gleichzeitig!
+                        </p>
+                        <div class="space-y-4 text-xs leading-relaxed" id="action-plan-steps">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Export and copy tools -->
+                    <div class="space-y-3">
+                        <button onclick="copyToClipboard()" class="w-full inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold py-4 px-4 rounded-2xl shadow-xl transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                            Plan in Zwischenablage kopieren
+                        </button>
+                        <button onclick="window.print()" class="w-full inline-flex items-center justify-center gap-2.5 bg-slate-900 hover:bg-slate-850 text-white font-extrabold py-4 px-4 rounded-2xl border border-slate-800 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            Als PDF speichern / Drucken
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Custom Modal for Resets -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 space-y-6 shadow-2xl relative">
+            <div class="space-y-2 text-center">
+                <span class="text-4xl">🔄</span>
+                <h3 class="text-xl font-bold text-white">Test zurücksetzen?</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Möchten Sie Ihre bisherigen Antworten wirklich verwerfen und von vorne beginnen?
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeResetModal()" class="py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-2xl text-xs transition">
+                    Abbrechen
+                </button>
+                <button onclick="confirmReset()" class="py-3 bg-rose-500 hover:bg-rose-400 text-slate-950 font-black rounded-2xl text-xs transition">
+                    Ja, zurücksetzen!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Custom 15 questions tailored to Swiss Food Pyramid and formal "Sie"
+        const questionsData = [
+            {
+                id: 1,
+                pyramidTier: 1,
+                category: "Flüssigkeit",
+                question: "Wie achten Sie im Alltag darauf, genügend Wasser oder ungesüsste Getränke zu trinken?",
+                options: [
+                    { text: "Ich trinke über den Tag verteilt regelmässig 1.5 bis 2 Liter reines Wasser oder ungesüssten Tee. Ich habe stets ein Glas oder eine Flasche in Reichweite. 💧", points: 3 },
+                    { text: "Ich trinke meistens ausreichend, vergesse es aber in hektischen Situationen manchmal und trinke dann abends viel auf einmal nach. 🕒", points: 2 },
+                    { text: "Ich trinke allgemein zu wenig (oft unter 1 Liter pro Tag) oder greife häufiger zu zuckerhaltigen oder künstlich gesüssten Getränken. 🥤", points: 1 }
+                ],
+                placeholder: "Welche Trinkrituale helfen Ihnen im Alltag? (Z.B. Flasche am Arbeitsplatz bereitstellen)",
+                focusTitle: "Getränke-Basis (Ebene 1)",
+                focusDescription: "Flüssigkeit ist das Fundament unseres Stoffwechsels. Regelmässiges Trinken fördert die Durchblutung des Gehirns und beugt Ermüdung vor."
+            },
+            {
+                id: 2,
+                pyramidTier: 2,
+                category: "Gemüse & Früchte",
+                question: "Wie häufig essen Sie täglich Gemüse und Früchte?",
+                options: [
+                    { text: "Ich schaffe fast täglich die empfohlenen 5 Portionen (3 Portionen Gemüse, 2 Portionen Früchte) in verschiedenen bunten Farben. 🥦🍎", points: 3 },
+                    { text: "Ich esse täglich Früchte und Gemüse, erreiche aber die 5 Portionen meist nur am Wochenende oder bei guter Planung. 🥗", points: 2 },
+                    { text: "Gemüse und Früchte kommen bei mir eher als Beilage oder unregelmässig vor. Manche Tage vergehen ohne frische pflanzliche Rohkost. 🥕", points: 1 }
+                ],
+                placeholder: "Welche Sorten essen Sie am liebsten? Wie integrieren Sie diese in Ihre Mahlzeiten?",
+                focusTitle: "Vitamin- & Ballaststoff-Schild (Ebene 2)",
+                focusDescription: "Gemüse und Früchte versorgen den Körper mit essenziellen Vitaminen, Antioxidantien und Ballaststoffen, die das Immunsystem und die Verdauung stärken."
+            },
+            {
+                id: 3,
+                pyramidTier: 3,
+                category: "Stärkebeilagen",
+                question: "Welche Getreideprodukte, Kartoffeln oder Hülsenfrüchte gehören regelmässig zu Ihren Mahlzeiten?",
+                options: [
+                    { text: "Ich esse zu fast jeder Hauptmahlzeit Getreide oder Hülsenfrüchte und wähle dabei bevorzugt die ballaststoffreiche Vollkornvariante. 🌾", points: 3 },
+                    { text: "Ich esse regelmässig Getreideprodukte oder Kartoffeln, bevorzuge dabei aber meistens Weissmehlprodukte (wie helle Pasta, weisser Reis, Weissbrot). 🥖", points: 2 },
+                    { text: "Ich esse diese Produkte sehr unregelmässig, meide Kohlenhydrate extrem oder konsumiere fast gar keine Hülsenfrüchte. 🥔", points: 1 }
+                ],
+                placeholder: "Welche Getreidesorten oder Hülsenfrüchte nutzen Sie am liebsten für langanhaltende Energie?",
+                focusTitle: "Sättigung & Energie (Ebene 3)",
+                focusDescription: "Kohlenhydrate aus Vollkorn und Hülsenfrüchten sind die Hauptenergiequelle für Muskeln und Nervensystem. Sie halten den Blutzuckerspiegel stabil."
+            },
+            {
+                id: 4,
+                pyramidTier: 4,
+                category: "Proteinquellen",
+                question: "Wie berücksichtigen Sie Milchprodukte, Fleisch, Fisch, Eier oder pflanzliche Alternativen in Ihrer Ernährung?",
+                options: [
+                    { text: "Ich kombiniere diese ausgewogen: Täglich Milchprodukte sowie eine weitere Eiweissquelle wie Hülsenfrüchte, Eier, Tofu, Fisch oder mageres Fleisch. 🥚🍗", points: 3 },
+                    { text: "Ich verzehre diese Produkte zwar täglich, treffe aber eine sehr einseitige Auswahl (z.B. sehr fleischlastig oder primär stark verarbeitete Produkte). 🥩", points: 2 },
+                    { text: "Ich achte im Alltag kaum auf meine Eiweissquellen und ernähre mich in diesem Bereich sehr eintönig. 🐟", points: 1 }
+                ],
+                placeholder: "Welche pflanzlichen oder tierischen Proteine bevorzugen Sie?",
+                focusTitle: "Zellaufbau & Regeneration (Ebene 4)",
+                focusDescription: "Proteine sind die Bausteine für Zellen, Hormone und Muskeln. Eine ausgewogene Mischung sichert die optimale Zufuhr aller Aminosäuren."
+            },
+            {
+                id: 5,
+                pyramidTier: 5,
+                category: "Fette & Öle",
+                question: "Welche Öle, Fette oder Nüsse verwenden oder konsumieren Sie regelmässig?",
+                options: [
+                    { text: "Ich verwende täglich hochwertige Pflanzenöle (wie Raps- oder Olivenöl) für Salate/Kochen und esse regelmässig ungesalzene Nüsse oder Samen. 🥑🥜", points: 3 },
+                    { text: "Ich nutze vorwiegend tierische Fette (wie Butter oder Rahm) zum Kochen oder geniesse verarbeitete Knabbernüsse eher selten. 🧈", points: 2 },
+                    { text: "Ich meide Fette aus Sorge vor Kalorien fast vollständig oder konsumiere unbemerkt viele versteckte, gehärtete Fette in Fertiggerichten. 🍟", points: 1 }
+                ],
+                placeholder: "Welche Speiseöle oder Nüsse verwenden Sie regelmässig in Ihrer Küche?",
+                focusTitle: "Essenzielle Fettsäuren (Ebene 5)",
+                focusDescription: "Hochwertige Fette liefern dem Körper ungesättigte Fettsäuren und sind unverzichtbar für die Aufnahme fettlöslicher Vitamine."
+            },
+            {
+                id: 6,
+                pyramidTier: 6,
+                category: "Genussmittel",
+                question: "Wie häufig essen Sie Süssigkeiten oder salzige Snacks?",
+                options: [
+                    { text: "Ich geniesse Süsses, salzige Snacks oder Alkohol sehr bewusst und in kleinen Mengen (maximal eine kleine Portion täglich). 🍫✨", points: 3 },
+                    { text: "Ich nasche fast täglich mehrmals nebenbei oder greife oft bei Stress, Erschöpfung oder Langeweile unbewusst zu. 🍭", points: 2 },
+                    { text: "Süssigkeiten, Knabberzeug oder süsse Getränke gehören fest zu meinem Alltag und ersetzen manchmal sogar gesunde Mahlzeiten. 🥤🍩", points: 1 }
+                ],
+                placeholder: "In welchen Situationen fällt Ihnen der Verzicht oder die Portionierung besonders schwer?",
+                focusTitle: "Süsses, Salziges & Alkohol (Ebene 6)",
+                focusDescription: "Genussmittel stehen an der Spitze der Pyramide. Sie sind ernährungsphysiologisch nicht notwendig, bereichern jedoch in moderaten Mengen den Lebensstil."
+            },
+            {
+                id: 7,
+                pyramidTier: 1,
+                category: "Stärken-Fokus",
+                question: "Welche Empfehlungen der Lebensmittelpyramide setzen Sie bereits gut um?",
+                options: [
+                    { text: "Die Basis gelingt mir hervorragend: Genügend ungesüsste Getränke zu trinken sowie ausreichend Gemüse und Früchte zu essen fällt mir leicht. 💧🍏", points: 3 },
+                    { text: "Die mittleren Stufen gelingen mir gut: Ich wähle oft komplexe Kohlenhydrate und achte bewusst auf meine Proteinquellen. 🌾💪", points: 2 },
+                    { text: "Ich stehe noch am Anfang und tue mich aktuell auf fast allen Stufen der Lebensmittelpyramide schwer. 🧭", points: 1 }
+                ],
+                placeholder: "Welches persönliche Erfolgsbeispiel in Ihrer Ernährung motiviert Sie aktuell am meisten?",
+                focusTitle: "Ihre Erfolgsbasis",
+                focusDescription: "Das Erkennen und Festigen bestehender Stärken bildet das stabile Fundament für weitere schrittweise Optimierungen."
+            },
+            {
+                id: 8,
+                pyramidTier: 2,
+                category: "Hürden-Analyse",
+                question: "In welchen Bereichen fällt es Ihnen schwer, die Empfehlungen der Lebensmittelpyramide umzusetzen?",
+                options: [
+                    { text: "Die Reduktion der obersten Stufe (Süssigkeiten, salzige Snacks oder Alkohol) ist meine grösste tägliche Herausforderung. 🍫", points: 2 },
+                    { text: "Mir fällt es schwer, die empfohlenen Portionen an Gemüse (3 Portionen) und Vollkornprodukten im hektischen Alltag zu decken. 🥦", points: 3 },
+                    { text: "Die regelmässige Flüssigkeitszufuhr oder die bewusste Balance bei hochwertigen Fetten und Eiweissen kommt zu kurz. 💧", points: 1 }
+                ],
+                placeholder: "Welche äusseren Umstände (z.B. Zeitdruck, Gewohnheit) erschweren Ihnen diese Umsetzung?",
+                focusTitle: "Hürden reflektieren",
+                focusDescription: "Sich der eigenen Stolpersteine bewusst zu werden, ist der erste Schritt zur Entwicklung alltagstauglicher Bewältigungsstrategien."
+            },
+            {
+                id: 9,
+                pyramidTier: 3,
+                category: "Alltagsroutinen",
+                question: "Welche Gewohnheiten helfen Ihnen, sich ausgewogen zu ernähren?",
+                options: [
+                    { text: "Feste Routinen wie das Vorkochen (Meal Prep), regelmässige Essenszeiten und das Bereitstellen gesunder Snacks (Obst, Nüsse). 🎒🥦", points: 3 },
+                    { text: "Ich halte mich an bewährte Regeln im Alltag, wie das Schreiben eines Einkaufszettels, und gehe selten hungrig einkaufen. 📝", points: 2 },
+                    { text: "Ich habe bisher kaum feste Alltagsgewohnheiten etabliert, die mich bei einer gesunden Ernährung unterstützen. 🌪️", points: 1 }
+                ],
+                placeholder: "Welches kleine Ritual hat sich für Sie in der Küche bereits bewährt?",
+                focusTitle: "Die Macht der Gewohnheit",
+                focusDescription: "Gesunde Routinen entlasten den Geist. Wenn die gesündere Alternative zur einfachsten Wahl wird, bleibt der langfristige Erfolg stabil."
+            },
+            {
+                id: 10,
+                pyramidTier: 6,
+                category: "Ausnahmesituationen",
+                question: "Gibt es Situationen im Alltag, in denen es für Sie schwierig ist, die Empfehlungen der Lebensmittelpyramide einzuhalten?",
+                options: [
+                    { text: "Unter starkem beruflichen Zeitdruck, auf Reisen, bei Meetings oder beim Essen in Kantinen und Restaurants. 💼⚡", points: 2 },
+                    { text: "Bei gesellschaftlichen Anlässen, Einladungen, Familienfeiern oder an entspannten Wochenenden. 🍕🎉", points: 3 },
+                    { text: "Besonders abends bei Erschöpfung, Einsamkeit, Stress oder emotionaler Belastung fällt es mir schwer, auf gesunde Kost zu achten. 🛋️", points: 1 }
+                ],
+                placeholder: "Welche Situation triggert bei Ihnen am häufigsten den Griff zu Fast-Food oder Süssigkeiten?",
+                focusTitle: "Stressoren managen",
+                focusDescription: "Unter Stress greift unser Gehirn automatisch auf alte Gewohnheiten zurück. Einfache Notfallpläne schützen vor ungewollten Rückfällen."
+            },
+            {
+                id: 11,
+                pyramidTier: 2,
+                category: "Veränderungspotenzial",
+                question: "Welche Veränderungen könnten Sie vornehmen, um Ihre Ernährung noch ausgewogener zu gestalten?",
+                options: [
+                    { text: "Ich könnte vermehrt frische, unverarbeitete Lebensmittel selbst zubereiten und den Gemüseanteil auf meinem Teller erhöhen. 🍏", points: 3 },
+                    { text: "Ich könnte Zwischenmahlzeiten bewusster vorportionieren und Süssgetränke konsequent durch reines Wasser oder Tees ersetzen. 💧", points: 2 },
+                    { text: "Ich plane, mir feste Kochtage einzurichten und mich bewusster auf gesunde Einkaufstouren vorzubereiten. 🍳", points: 1 }
+                ],
+                placeholder: "Welcher erste kleine Schritt fühlt sich für Sie machbar und zugleich motivierend an?",
+                focusTitle: "Schrittweiser Wandel",
+                focusDescription: "Extreme Ernährungsumstellungen scheitern meist. Kleine, kontinuierliche Anpassungen entwickeln sich zu dauerhaften Erfolgen."
+            },
+            {
+                id: 12,
+                pyramidTier: 3,
+                category: "Defizit-Analyse",
+                question: "Welche Lebensmittelgruppe kommt in Ihrem Alltag eher zu kurz?",
+                options: [
+                    { text: "Die pflanzliche Vielfalt: Gemüse, Früchte oder wertvolle Hülsenfrüchte und Ballaststoffe vergesse ich am häufigsten. 🥦", points: 2 },
+                    { text: "Flüssigkeit allgemein: Ich trinke oft stundenlang gar nichts und reagiere erst auf ein Durstgefühl oder Kopfschmerzen. 💧", points: 1 },
+                    { text: "Hochwertige Pflanzenfette (wie Nüsse und Rapsöl) oder abwechslungsreiche Proteinquellen. 🥜", points: 3 }
+                ],
+                placeholder: "Welchen Bereich möchten Sie ab morgen aktiver beobachten?",
+                focusTitle: "Defizite ausgleichen",
+                focusDescription: "Fehlen dem Körper wichtige Mikro- oder Makronährstoffe, drosselt er die Energiegewinnung. Das Schliessen von Lücken bringt rasche Erfolge."
+            },
+            {
+                id: 13,
+                pyramidTier: 3,
+                category: "Mahlzeiten-Planung",
+                question: "Wie planen Sie Ihre Mahlzeiten, damit diese möglichst ausgewogen sind?",
+                options: [
+                    { text: "Ich plane meine Mahlzeiten für einige Tage im Voraus, kaufe zielgerichtet ein und bereite Portionen vor (Meal Prep). 🍛", points: 3 },
+                    { text: "Ich entscheide meist spontan von Tag zu Tag, achte aber beim Kochen oder Bestellen instinktiv auf ein ausgewogenes Verhältnis. 🛒", points: 2 },
+                    { text: "Ich plane überhaupt nicht und konsumiere meist das, was gerade schnell, aufwandlos und in Reichweite verfügbar ist. 🍕", points: 1 }
+                ],
+                placeholder: "Nutzen Sie bereits digitale Tools (Apps) oder klassische Notizzettel zur Planung?",
+                focusTitle: "Smarte Vorbereitung",
+                focusDescription: "Strukturierte Mahlzeitenplanung spart Zeit, schont Ihr Budget und verhindert unüberlegte Fehlgriffe bei Heisshunger."
+            },
+            {
+                id: 14,
+                pyramidTier: 5,
+                category: "Einkaufs-Verhalten",
+                question: "Inwiefern beeinflusst die Lebensmittelpyramide Ihre Auswahl von Lebensmitteln beim Einkaufen?",
+                options: [
+                    { text: "Ich nutze sie als mentale Leitlinie (Frischwaren-Bereich dominiert den Einkaufskorb, verarbeitete Fertigwaren sind rar). 📋", points: 3 },
+                    { text: "Ich kenne die Richtlinien gut, lasse mich im Supermarkt jedoch regelmässig von Impulskäufen oder Sonderangeboten ablenken. 🛍️", points: 2 },
+                    { text: "Ich kaufe ausschliesslich nach Gewohnheit, Appetit, Preis oder Lust ein, ohne gesundheitliche Aspekte zu beachten. 🍭", points: 1 }
+                ],
+                placeholder: "Welche Strategie hilft Ihnen im Supermarkt, fokussiert zu bleiben?",
+                focusTitle: "Achtsamer Einkauf",
+                focusDescription: "Die Weichen für eine ausgewogene Ernährung werden im Supermarkt gestellt. Was nicht in Ihrer Vorratskammer liegt, verführt Sie auch nicht."
+            },
+            {
+                id: 15,
+                pyramidTier: 1,
+                category: "Ziele & Zukunft",
+                question: "Welche Ziele setzen Sie sich, um die Empfehlungen der Lebensmittelpyramide künftig noch besser zu berücksichtigen?",
+                options: [
+                    { text: "Die Erhöhung des täglichen Gemüse- und Obst-Anteils sowie den vermehrten Einbau ballaststoffreicher Vollkornprodukte. 🥦", points: 3 },
+                    { text: "Täglich mindestens 1.5 Liter ungesüsste Getränke zu trinken und den Zuckerkonsum gezielt zu reduzieren. 💧", points: 2 },
+                    { text: "Regelmässig gesund und frisch selbst zu kochen sowie meine Mahlzeiten vorausschauender zu planen. 🍳", points: 1 }
+                ],
+                placeholder: "Formulieren Sie Ihr wichtigstes Ernährungsziel für den kommenden Monat.",
+                focusTitle: "Ihr nächster Meilenstein",
+                focusDescription: "Ziele fokussieren unsere Aufmerksamkeit. Formulieren Sie Ihr Vorhaben realistisch, messbar und alltagstauglich."
+            }
+        ];
+
+        // State variables
+        let currentStep = 0; // 0 = Welcome, 1-15 = Quiz, 16 = Results
+        let answers = Array(15).fill(null);
+        let customNotes = Array(15).fill("");
+
+        // DOM Cache
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCategory = document.getElementById('question-category');
+        const questionNumberLabel = document.getElementById('question-number-label');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const reflectionNotes = document.getElementById('reflection-notes');
+        const navDotsContainer = document.getElementById('question-navigation-dots');
+
+        const pyramidFocusTitle = document.getElementById('pyramid-focus-title');
+        const pyramidFocusDescription = document.getElementById('pyramid-focus-description');
+        const pyramidFocusEmoji = document.getElementById('pyramid-focus-emoji');
+
+        window.onload = function() {
+            // Setup dynamic header date
+            const date = new Date();
+            const months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+            document.getElementById('current-date-badge').innerText = `${months[date.getMonth()]} ${date.getFullYear()}`;
+            
+            buildNavigationDots();
+        };
+
+        function startQuiz() {
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentStep = 1;
+            loadQuestion();
+        }
+
+        function buildNavigationDots() {
+            navDotsContainer.innerHTML = "";
+            for (let i = 1; i <= 15; i++) {
+                const dot = document.createElement('button');
+                dot.id = `nav-dot-${i}`;
+                dot.onclick = () => {
+                    if (currentStep > 0 && currentStep <= 15) {
+                        currentStep = i;
+                        loadQuestion();
+                    }
+                };
+                dot.className = "w-7 h-7 rounded-lg text-[10px] font-bold flex items-center justify-center transition-all bg-slate-800 text-slate-500 hover:bg-slate-700 hover:text-slate-300";
+                dot.innerText = i;
+                navDotsContainer.appendChild(dot);
+            }
+        }
+
+        function updateNavigationDots() {
+            for (let i = 1; i <= 15; i++) {
+                const dot = document.getElementById(`nav-dot-${i}`);
+                if (!dot) continue;
+                
+                dot.className = "w-7 h-7 rounded-lg text-[10px] font-bold flex items-center justify-center transition-all";
+                
+                if (i === currentStep) {
+                    dot.classList.add("bg-emerald-400", "text-slate-950", "shadow-lg", "shadow-emerald-500/20");
+                } else if (answers[i - 1] !== null) {
+                    dot.classList.add("bg-emerald-950/80", "text-emerald-400", "border", "border-emerald-500/30");
+                } else {
+                    dot.classList.add("bg-slate-900", "text-slate-500", "border", "border-slate-850", "hover:bg-slate-850");
+                }
+            }
+        }
+
+        function loadQuestion() {
+            const questionIndex = currentStep - 1;
+            const q = questionsData[questionIndex];
+
+            // Set content
+            questionCategory.innerText = q.category;
+            questionNumberLabel.innerText = `Frage ${currentStep} von 15`;
+            questionText.innerText = q.question;
+
+            // Progress tracking
+            const percentage = (currentStep / 15) * 100;
+            progressBarFill.style.width = `${percentage}%`;
+
+            updateNavigationDots();
+
+            // Render options
+            optionsContainer.innerHTML = "";
+            q.options.forEach((opt, idx) => {
+                const isSelected = answers[questionIndex] && answers[questionIndex].optionIndex === idx;
+                
+                const card = document.createElement('div');
+                card.onclick = () => selectOption(idx, opt.points);
+                card.className = `p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 group relative ${
+                    isSelected 
+                    ? "border-emerald-400 bg-emerald-950/20 shadow-lg shadow-emerald-500/5" 
+                    : "border-slate-850 bg-slate-950 hover:bg-slate-900 hover:border-slate-800"
+                }`;
+
+                // Neon styled checkbox
+                const radioCircle = document.createElement('div');
+                radioCircle.className = `mt-1 w-5.5 h-5.5 rounded-xl border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                    isSelected ? "border-emerald-400 bg-emerald-400" : "border-slate-700 bg-slate-900 group-hover:border-slate-500"
+                }`;
+                if (isSelected) {
+                    radioCircle.innerHTML = `
+                        <svg class="w-3.5 h-3.5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    `;
+                }
+
+                const content = document.createElement('div');
+                content.className = "flex-grow";
+                content.innerHTML = `<p class="text-sm md:text-base font-medium text-slate-200 leading-snug">${opt.text}</p>`;
+
+                card.appendChild(radioCircle);
+                card.appendChild(content);
+                optionsContainer.appendChild(card);
+            });
+
+            // Handle text notes
+            reflectionNotes.value = customNotes[questionIndex];
+            reflectionNotes.placeholder = q.placeholder;
+
+            // Prev/Next buttons
+            btnPrev.disabled = currentStep === 1;
+            if (currentStep === 15) {
+                btnNext.innerHTML = `<span>Auswerten! ⚡</span>`;
+            } else {
+                btnNext.innerHTML = `<span>Weiter</span> <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>`;
+            }
+
+            // Update Glowing Pyramid
+            highlightPyramid(q.pyramidTier, q.focusTitle, q.focusDescription);
+        }
+
+        function highlightPyramid(activeTier, title, desc) {
+            // Set emojis based on level
+            const emojis = { 1: "💧", 2: "🍏", 3: "🌾", 4: "🥚", 5: "🥑", 6: "🍭" };
+            
+            // Clean active classes
+            for (let i = 1; i <= 6; i++) {
+                const tier = document.getElementById(`pyramid-tier-${i}`);
+                if (tier) {
+                    tier.className = "pyramid-transition fill-slate-900 stroke-slate-800 hover:brightness-125 cursor-pointer";
+                }
+            }
+
+            // Highlighting active level
+            const activePolygon = document.getElementById(`pyramid-tier-${activeTier}`);
+            if (activePolygon) {
+                let colorClass = "";
+                if (activeTier === 1) colorClass = "fill-cyan-500/40 stroke-cyan-400 glow-cyan";
+                if (activeTier === 2) colorClass = "fill-emerald-500/40 stroke-emerald-400 glow-green";
+                if (activeTier === 3) colorClass = "fill-orange-500/40 stroke-orange-400 glow-orange";
+                if (activeTier === 4) colorClass = "fill-purple-500/40 stroke-purple-400 glow-purple";
+                if (activeTier === 5) colorClass = "fill-yellow-500/40 stroke-yellow-400 glow-yellow";
+                if (activeTier === 6) colorClass = "fill-rose-500/40 stroke-rose-400 glow-pink";
+
+                activePolygon.className = `pyramid-transition ${colorClass} cursor-pointer`;
+            }
+
+            pyramidFocusEmoji.innerText = emojis[activeTier] || "💡";
+            pyramidFocusTitle.innerText = title;
+            pyramidFocusDescription.innerText = desc;
+        }
+
+        function selectOption(idx, points) {
+            const questionIndex = currentStep - 1;
+            answers[questionIndex] = { optionIndex: idx, points: points };
+            loadQuestion();
+        }
+
+        function saveCustomNote(text) {
+            const questionIndex = currentStep - 1;
+            customNotes[questionIndex] = text;
+        }
+
+        function prevQuestion() {
+            if (currentStep > 1) {
+                currentStep--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const questionIndex = currentStep - 1;
+            
+            // Check validation
+            if (answers[questionIndex] === null) {
+                showToast("Bitte wählen Sie eine Option aus, bevor Sie fortfahren! 🥗", "warning");
+                return;
+            }
+
+            if (currentStep < 15) {
+                currentStep++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Helper to filter scores based on specific question index list
+        function getScoreForQuestions(qList) {
+            let sum = 0;
+            qList.forEach(num => {
+                const ans = answers[num - 1];
+                if (ans) {
+                    sum += ans.points;
+                }
+            });
+            return sum;
+        }
+
+        // Custom written, formal-focused evaluation feedback builder
+        function generateDetailedAssessmentText() {
+            let text = "";
+
+            // Wasser
+            const ansQ1 = answers[0];
+            if (ansQ1 && ansQ1.optionIndex === 0) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-cyan-400">💧 Flüssigkeitszufuhr (Ebene 1):</span> Hervorragend gelöst!
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie decken Ihren täglichen Flüssigkeitsbedarf perfekt mit reinem Wasser oder ungesüssten Getränken ab. Damit unterstützen Sie die kognitiven Fähigkeiten Ihres Gehirns im Alltag und entlasten Ihre Nieren bei der Entgiftung des Körpers. Behalten Sie diese hervorragende Routine bei!
+                        </p>
+                    </div>`;
+            } else if (ansQ1 && ansQ1.optionIndex === 1) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-amber-400">💧 Flüssigkeitszufuhr (Ebene 1):</span> Grundstein gelegt, jedoch optimierbar
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie trinken grundsätzlich ausreichend, neigen jedoch zu unregelmässigen Trinkphasen im Tagesverlauf oder holen Ihren Bedarf erst abends in grossen Mengen nach. Dies kann tagsüber zu Konzentrationslöchern oder Kopfschmerzen führen. <b>Tipp:</b> Stellen Sie morgens eine gut sichtbare Wasserkaraffe oder Flasche direkt an Ihren Arbeitsplatz.
+                        </p>
+                    </div>`;
+            } else {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-rose-400">⚠️ Flüssigkeitszufuhr (Ebene 1):</span> Kritische Unterversorgung
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Achtung: Ihre Flüssigkeitszufuhr liegt im kritischen Bereich oder Sie konsumieren bevorzugt zuckerhaltige Softdrinks und künstliche Getränke. Ein Mangel an reinem Wasser verlangsamt den Nährstofftransport in Ihren Zellen. Versuchen Sie, schrittweise eine Flasche Wasser in Ihren Tagesablauf zu integrieren und süsse Getränke bewusst zu reduzieren.
+                        </p>
+                    </div>`;
+            }
+
+            // Obst / Gemüse
+            const ansQ2 = answers[1];
+            if (ansQ2 && ansQ2.optionIndex === 0) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-emerald-400">🥦 Vitamine & Ballaststoffe (Ebene 2):</span> Vorbildlich!
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Mit fast täglich 5 Portionen Gemüse und Früchten sichern Sie Ihrem Körper das gesamte Spektrum an Antioxidantien, sekundären Pflanzenstoffen und essenziellen Mineralstoffen. Dies schützt Ihre Blutgefässe, stärkt Ihr Immunsystem und unterstützt aktiv Ihre Darmflora.
+                        </p>
+                    </div>`;
+            } else if (ansQ2 && ansQ2.optionIndex === 1) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-amber-400">🥦 Vitamine & Ballaststoffe (Ebene 2):</span> Gute Ansätze vorhanden
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie integrieren frische pflanzliche Kost in Ihren Speiseplan, erreichen die Zielvorgaben jedoch nur phasenweise oder am Wochenende. Im stressigen Berufsalltag geht der Frischeanteil oft unter. <b>Ihr Alltags-Hack:</b> Packen Sie sich morgens ganz unkompliziert ein Stück Handobst oder kleine Gemüsestücke (z.B. Cherrytomaten) ein.
+                        </p>
+                    </div>`;
+            } else {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-rose-400">⚠️ Vitamine & Ballaststoffe (Ebene 2):</span> Erhöhter Handlungsbedarf
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Gemüse und Früchte kommen bei Ihnen deutlich zu kurz. Ihrem Organismus fehlen somit wichtige Schutzstoffe sowie verdauungsfördernde Ballaststoffe. Versuchen Sie ab morgen, zu mindestens einer Hauptmahlzeit eine bewusste Beilage aus Rohkost, Salat oder gedünstetem Gemüse hinzuzufügen.
+                        </p>
+                    </div>`;
+            }
+
+            // Carbs
+            const ansQ3 = answers[2];
+            if (ansQ3 && ansQ3.optionIndex === 0) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-orange-400">🌾 Sättigung & Energie (Ebene 3):</span> Optimale Carb-Auswahl
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Ihr konsequenter Fokus auf komplexe Kohlenhydrate wie Haferflocken, Vollkornprodukte und Hülsenfrüchte ist hervorragend. Sie schonen Ihre Bauchspeicheldrüse durch eine gleichmässige Insulinausschüttung, halten lange satt und liefern darmgesunde Ballaststoffe.
+                        </p>
+                    </div>`;
+            } else if (ansQ3 && ansQ3.optionIndex === 1) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-amber-400">🌾 Sättigung & Energie (Ebene 3):</span> Dominanz von Weissmehlprodukten
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie nutzen regelmässig Kohlenhydratquellen, greifen jedoch fast ausschliesslich zu raffinierten Weissmehlprodukten. Diese lassen Ihren Blutzuckerspiegel schnell ansteigen, führen nach dem raschen Abfall jedoch rasch zu Heisshunger und Leistungstiefs. <b>Tipp:</b> Tauschen Sie Pasta oder Toastbrot schrittweise gegen die geschmacksintensivere Vollkornvariante aus.
+                        </p>
+                    </div>`;
+            } else {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-rose-400">⚠️ Sättigung & Energie (Ebene 3):</span> Unausgewogene Zufuhr
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie schränken Ihre Kohlenhydratzufuhr extrem ein (Low-Carb-Trend) oder nehmen diese primär in Form stark verarbeiteter Produkte (wie Chips oder Instant-Gerichte) auf. Dadurch fehlen Ihrem Gehirn und Ihren Muskeln kontinuierliche Energiequellen. Integrieren Sie darmgesunde Beilagen wie Haferflocken, Linsen, Quinoa oder Kartoffeln in Ihre Küche.
+                        </p>
+                    </div>`;
+            }
+
+            // Protein
+            const ansQ4 = answers[3];
+            if (ansQ4 && ansQ4.optionIndex === 0) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-purple-400">🍳 Protein-Balance (Ebene 4):</span> Hervorragende Vielfalt
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Ihre Proteinauswahl ist vorbildlich und abwechslungsreich. Sie kombinieren tierische und pflanzliche Eiweissquellen hervorragend. Dies sichert die Zellerneuerung und schont zugleich Herz und Niere durch die Vermeidung eines einseitigen Überschusses.
+                        </p>
+                    </div>`;
+            } else if (ansQ4 && ansQ4.optionIndex === 1) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-purple-400">🍳 Protein-Balance (Ebene 4):</span> Einseitig ausgelegt
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie konsumieren zwar täglich ausreichend Proteine, Ihre Auswahl ist jedoch relativ einseitig (z.B. sehr fleischlastig oder stark von Nahrungsergänzungsmitteln geprägt). Ein hoher Fleisch- oder Wurstkonsum erhöht die Zufuhr gesättigter Fettsäuren und Salz. Bringen Sie mehr Abwechslung in Ihre Küche durch Hülsenfrüchte, Tofu, Milchprodukte oder Bio-Eier.
+                        </p>
+                    </div>`;
+            } else {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-rose-400">⚠️ Protein-Balance (Ebene 4):</span> Eiweiss-Unterversorgung
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie achten kaum auf Ihre Proteinquellen. Eiweiss ist jedoch der fundamentale Baustoff für Muskeln, Enzyme, Hormone und das gesamte Immunsystem. Versuchen Sie, zu jeder Hauptmahlzeit eine bewusste Proteinkomponente (tierisch oder pflanzlich) hinzuzufügen.
+                        </p>
+                    </div>`;
+            }
+
+            // Genussmittel
+            const ansQ6 = answers[5];
+            if (ansQ6 && ansQ6.optionIndex === 0) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-rose-400">🍭 Genuss-Vibe (Ebene 6):</span> Sehr achtsamer Umgang
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Ihr Verhältnis zu Genussmitteln wie Süssigkeiten, salzigen Snacks und Alkohol ist hervorragend balanciert. Sie verbieten sich nichts, geniessen diese Produkte jedoch sehr bewusst und portioniert. Dies sichert eine langfristige Ernährungszufriedenheit ohne Heisshungerattacken.
+                        </p>
+                    </div>`;
+            } else if (ansQ6 && ansQ6.optionIndex === 1) {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-amber-400">🍭 Genuss-Vibe (Ebene 6):</span> Unbewusstes Snacking
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sie ertappen sich häufig dabei, nebenbei, bei Stress, Müdigkeit oder vor dem Fernseher unbewusst zu naschen. Dies summiert sich im Laufe des Tages rasch und führt zu Müdigkeitstiefs. <b>Upgrade-Tipp:</b> Portionieren Sie Ihre Snacks vorab in kleine Schalen und legen Sie die Originalverpackung zurück in den Schrank.
+                        </p>
+                    </div>`;
+            } else {
+                text += `
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <h4 class="text-white font-bold flex items-center gap-2">
+                            <span class="text-rose-400">⚠️ Genuss-Vibe (Ebene 6):</span> Dominanz von Genussmitteln
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Süssigkeiten, salzige Snacks und gezuckerte Getränke nehmen einen zu dominanten Stellenwert ein und ersetzen teilweise ausgewogene Mahlzeiten. Dies führt zu starken Schwankungen des Blutzuckerspiegels und ständigen Heisshungerattacken. Versuchen Sie, Genussmittel bewusst als Belohnung nach einer nährstoffreichen Hauptmahlzeit zu positionieren.
+                        </p>
+                    </div>`;
+            }
+
+            return text;
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            currentStep = 16;
+
+            // 1. Calculate Score
+            let totalScore = 0;
+            answers.forEach(ans => {
+                if (ans) totalScore += ans.points;
+            });
+
+            // Update Total Score GUI
+            document.getElementById('total-score-value').innerText = totalScore;
+            
+            // Adjust circle dash-offset
+            const offset = 390 - (390 * (totalScore / 45));
+            const scoreGaugeFill = document.getElementById('score-gauge-fill');
+            scoreGaugeFill.style.strokeDashoffset = offset;
+
+            // Rating Texts adapted for "Sie"
+            const classification = document.getElementById('total-score-classification');
+            const subtext = document.getElementById('total-score-subtext');
+            if (totalScore >= 38) {
+                classification.innerText = "Hervorragender Ernährungs-Status 🌟";
+                subtext.innerText = "Sie setzen die Lebensmittelpyramide bereits erstklassig in Ihrem Alltag um! Ihre Gewohnheiten sind extrem stabil.";
+            } else if (totalScore >= 25) {
+                classification.innerText = "Ausgewogener Ernährungs-Status ⚡";
+                subtext.innerText = "Das Fundament ist gut aufgebaut. Mit ein paar kleinen Upgrades holen Sie im Alltag noch mehr Konzentration und Kraft heraus.";
+            } else {
+                classification.innerText = "Optimierungsbedürftiger Status 🔋";
+                subtext.innerText = "Ihr Körper läuft im Alltag oft mit halber Kraft. Keine Sorge – mit winzigen Anpassungen laden wir Ihre Akkus wieder auf.";
+            }
+
+            // Set detailed written feedback
+            const detailedAssessmentContainer = document.getElementById('detailed-assessment-text');
+            detailedAssessmentContainer.innerHTML = generateDetailedAssessmentText();
+
+            // 2. Dimensions Score Calculation
+            const scoreDimensions = [
+                {
+                    name: "Getränke & Hydration",
+                    points: getScoreForQuestions([1, 7, 15]),
+                    maxPoints: 9,
+                    color: "bg-cyan-400",
+                    text: "text-cyan-400",
+                    tip: "Wasser ist das Fundament für Leistungsfähigkeit und Konzentration."
+                },
+                {
+                    name: "Frische-Vielfalt (Obst & Gemüse)",
+                    points: getScoreForQuestions([2, 11, 12]),
+                    maxPoints: 9,
+                    color: "bg-emerald-400",
+                    text: "text-emerald-400",
+                    tip: "Obst und Gemüse stärken Ihre Widerstandskraft und Verdauung."
+                },
+                {
+                    name: "Muskel- & Energie-Sättigung",
+                    points: getScoreForQuestions([3, 4, 13]),
+                    maxPoints: 9,
+                    color: "bg-purple-400",
+                    text: "text-purple-400",
+                    tip: "Vollkorn und Proteine halten Sie langanhaltend satt und leistungsstark."
+                },
+                {
+                    name: "Snack- & Genuss-Balance",
+                    points: getScoreForQuestions([5, 6, 14]),
+                    maxPoints: 9,
+                    color: "bg-rose-400",
+                    text: "text-rose-400",
+                    tip: "Genussmittel gehören zur Lebensqualität, sollten aber bewusst portioniert werden."
+                },
+                {
+                    name: "Alltags-Routinen & Stress-Check",
+                    points: getScoreForQuestions([8, 9, 10]),
+                    maxPoints: 9,
+                    color: "bg-slate-400",
+                    text: "text-slate-400",
+                    tip: "Smarte Vorbereitung schützt Sie vor emotionalen Fehlgriffen bei Heisshunger."
+                }
+            ];
+
+            const scoreContainer = document.getElementById('dimension-scores-container');
+            scoreContainer.innerHTML = "";
+            
+            scoreDimensions.forEach(dim => {
+                const pct = (dim.points / dim.maxPoints) * 100;
+                const scoreElement = document.createElement('div');
+                scoreElement.className = "space-y-1.5";
+                scoreElement.innerHTML = `
+                    <div class="flex justify-between items-center text-xs font-semibold">
+                        <span class="text-slate-200">${dim.name}</span>
+                        <span class="${dim.text}">${dim.points} / ${dim.maxPoints} Pkt. (${Math.round(pct)}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                        <div class="${dim.color} h-full transition-all duration-1000" style="width: ${pct}%"></div>
+                    </div>
+                    <p class="text-[10px] text-slate-500 italic">${dim.tip}</p>
+                `;
+                scoreContainer.appendChild(scoreElement);
+            });
+
+            // 3. Dynamic Strengths & Weaknesses Bullet points (Sie)
+            const strengthsList = document.getElementById('strengths-list');
+            const improvementsList = document.getElementById('improvements-list');
+            strengthsList.innerHTML = "";
+            improvementsList.innerHTML = "";
+
+            if (answers[0] && answers[0].points >= 2) {
+                addBullet(strengthsList, "✔️ Sie meiden unnötigen Flüssigkeitsmangel im Alltag.", "success");
+            } else {
+                addBullet(improvementsList, "💡 Trinken Sie morgens direkt nach dem Aufstehen ein Glas frisches Wasser.", "warning");
+            }
+
+            if (answers[1] && answers[1].points >= 2) {
+                addBullet(strengthsList, "✔️ Sie haben einen soliden Grundstein an Vitaminen gelegt.", "success");
+            } else {
+                addBullet(improvementsList, "💡 Packen Sie gezielt ein Stück Handobst für Ihre Pausen ein.", "warning");
+            }
+
+            if (answers[2] && answers[2].points >= 2) {
+                addBullet(strengthsList, "✔️ Sie nutzen bereits komplexe, darmgesunde Kohlenhydrate.", "success");
+            } else {
+                addBullet(improvementsList, "💡 Ersetzen Sie Weissmehl-Produkte schrittweise durch Vollkornvarianten.", "warning");
+            }
+
+            if (answers[5] && answers[5].points === 3) {
+                addBullet(strengthsList, "✔️ Sie pflegen einen achtsamen Umgang mit Genussmitteln.", "success");
+            } else {
+                addBullet(improvementsList, "💡 Portionieren Sie salzige Snacks vorab in kleine Schalen.", "warning");
+            }
+
+            if (strengthsList.children.length === 0) {
+                addBullet(strengthsList, "✔️ Erste wichtige Reflektion Ihrer Essgewohnheiten erfolgreich abgeschlossen!", "success");
+            }
+            if (improvementsList.children.length === 0) {
+                addBullet(improvementsList, "💡 Integrieren Sie vermehrt pflanzliche Proteinquellen in Ihre Mahlzeiten.", "warning");
+            }
+
+            // 4. Action Plan Goals (Sie)
+            const actionPlanContainer = document.getElementById('action-plan-steps');
+            actionPlanContainer.innerHTML = "";
+            
+            const defaultGoal1 = customNotes[10] || "Ich nehme mir wöchentlich vor, frisches Obst als Snack einzupacken.";
+            const defaultGoal2 = customNotes[0] || "Ich stelle mir morgens eine schöne 1.5l Karaffe Wasser bereit.";
+            const defaultGoal3 = customNotes[5] || "Ich geniesse Snacks ganz bewusst nach Hauptmahlzeiten.";
+
+            const steps = [
+                { num: "1", title: "Trink-Gewohnheiten stärken", text: defaultGoal2 },
+                { num: "2", title: "Pflanzliche Akzente setzen", text: defaultGoal1 },
+                { num: "3", title: "Achtsamer Genuss im Alltag", text: defaultGoal3 }
+            ];
+
+            steps.forEach(step => {
+                const div = document.createElement('div');
+                div.className = "flex items-start gap-3 bg-slate-950 p-3 rounded-2xl border border-emerald-500/10";
+                div.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg bg-emerald-400 text-slate-950 font-extrabold flex items-center justify-center text-xs flex-shrink-0">${step.num}</span>
+                    <div>
+                        <strong class="block text-emerald-300 text-xs">${step.title}</strong>
+                        <p class="text-slate-300 text-[11px] mt-0.5">${step.text}</p>
+                    </div>
+                `;
+                actionPlanContainer.appendChild(div);
+            });
+
+            // 5. Notes Archive populate (Sie)
+            const notesArchive = document.getElementById('notes-archive-container');
+            notesArchive.innerHTML = "";
+            questionsData.forEach((q, idx) => {
+                const ans = answers[idx];
+                const note = customNotes[idx];
+                if (ans) {
+                    const item = document.createElement('div');
+                    item.className = "p-4 bg-slate-950 rounded-2xl border border-slate-850 space-y-2 text-xs text-slate-400";
+                    item.innerHTML = `
+                        <div class="flex justify-between items-start gap-4">
+                            <span class="font-bold text-white">Frage ${q.id}: ${q.question}</span>
+                            <span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap">${ans.points} Pkt.</span>
+                        </div>
+                        <p class="text-slate-300"><strong class="text-slate-400">Ihre Wahl:</strong> ${q.options[ans.optionIndex].text}</p>
+                        ${note ? `<p class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 mt-1 text-slate-300"><strong class="text-white">Ihre Notiz:</strong> "${note}"</p>` : ''}
+                    `;
+                    notesArchive.appendChild(item);
+                }
+            });
+        }
+
+        function addBullet(listElement, text, type) {
+            const li = document.createElement('li');
+            li.className = `leading-relaxed py-1.5 px-3 rounded-xl border text-xs font-semibold ${
+                type === 'success' 
+                ? 'bg-emerald-950/20 border-emerald-500/10 text-emerald-400' 
+                : 'bg-orange-950/20 border-orange-500/10 text-orange-400'
+            }`;
+            li.innerText = text;
+            listElement.appendChild(li);
+        }
+
+        function toggleNotesCollapse() {
+            const container = document.getElementById('notes-archive-container');
+            const btn = document.getElementById('btn-toggle-notes');
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                btn.innerText = "Details ausblenden";
+            } else {
+                container.classList.add('hidden');
+                btn.innerText = "Details einblenden";
+            }
+        }
+
+        // Custom Reset dialog modal implementations
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            closeResetModal();
+            currentStep = 0;
+            answers = Array(15).fill(null);
+            customNotes = Array(15).fill("");
+            
+            welcomeScreen.classList.remove('hidden');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            
+            buildNavigationDots();
+        }
+
+        function showToast(text, type = "success") {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            
+            toastText.innerText = text;
+            toast.className = `fixed bottom-6 right-6 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-2.5 transition-all duration-300 z-50 transform ${
+                type === "warning" ? "bg-rose-950 text-rose-400 border border-rose-500/20" : "bg-slate-900 text-emerald-400 border border-emerald-500/20"
+            }`;
+            
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        function copyToClipboard() {
+            let totalScore = 0;
+            answers.forEach(ans => { if (ans) totalScore += ans.points; });
+
+            let report = `### ERNÄHRUNGS-KOMPASS: AUSWERTUNG REPORT 🚀\n\n`;
+            report += `**Datum:** ${new Date().toLocaleDateString('de-CH')} \n`;
+            report += `**Ernährungs-Score:** ${totalScore} von 45 Punkten\n\n`;
+            report += `#### MEIN PERSÖNLICHER ACTION-PLAN:\n`;
+            
+            const defaultGoal1 = customNotes[10] || "Ich nehme mir wöchentlich vor, frisches Obst als Pausensnack einzupacken.";
+            const defaultGoal2 = customNotes[0] || "Ich stelle mir morgens eine schöne 1.5l Karaffe Wasser bereit.";
+            const defaultGoal3 = customNotes[5] || "Ich geniesse Snacks ganz bewusst nach Hauptmahlzeiten.";
+
+            report += `1. Hydration Upgrade: ${defaultGoal2}\n`;
+            report += `2. Frische Upgrade: ${defaultGoal1}\n`;
+            report += `3. Smart Snacking: ${defaultGoal3}\n\n`;
+            report += `#### MEINE NOTIZEN:\n`;
+
+            questionsData.forEach((q, idx) => {
+                const ans = answers[idx];
+                const note = customNotes[idx];
+                if (ans && note) {
+                    report += `* **Frage ${q.id} (${q.category}):** "${note}"\n`;
+                }
+            });
+
+            const textarea = document.createElement("textarea");
+            textarea.value = report;
+            textarea.style.position = "fixed";
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                const successful = document.execCommand("copy");
+                if (successful) {
+                    showToast("Ihr persönlicher Action-Plan wurde kopiert! 🔥", "success");
+                } else {
+                    showToast("Fehler beim Kopieren.", "warning");
+                }
+            } catch (err) {
+                showToast("Kopieren wird nicht unterstützt.", "warning");
+            }
+            
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
